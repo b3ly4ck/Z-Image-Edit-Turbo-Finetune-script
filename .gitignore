@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+dataset/
+dataset_v2/
+dataset_test/
+generated/
+models/
+ai-toolkit/output/
+train.log

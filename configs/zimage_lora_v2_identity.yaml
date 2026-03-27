@@ -1,0 +1,66 @@
+---
+job: extension
+config:
+  name: "example_identity"
+  process:
+    - type: "sd_trainer"
+      training_folder: "output"
+      performance_log_every: 500
+      device: cuda:0
+      trigger_word: "ohwx"
+      network:
+        type: "lora"
+        linear: 16
+        linear_alpha: 16
+      save:
+        dtype: float16
+        save_every: 250
+        max_step_saves_to_keep: 20
+        push_to_hub: false
+      datasets:
+        - folder_path: "./dataset_v2"
+          caption_ext: "txt"
+          caption_dropout_rate: 0.05
+          shuffle_tokens: false
+          cache_latents_to_disk: true
+          resolution: [768, 1024]
+      train:
+        batch_size: 1
+        steps: 5000
+        skip_first_sample: false
+        gradient_accumulation_steps: 1
+        train_unet: true
+        train_text_encoder: false
+        gradient_checkpointing: true
+        noise_scheduler: "flowmatch"
+        optimizer: "adamw8bit"
+        lr: 4e-5
+        ema_config:
+          use_ema: true
+          ema_decay: 0.99
+        dtype: bf16
+      model:
+        name_or_path: "./models/Z-Image-Turbo"
+        assistant_lora_path: "./weights/zimage_turbo_training_adapter_v1.safetensors"
+        arch: "zimage"
+        is_flux: true
+        quantize: true
+      sample:
+        sampler: "flowmatch"
+        sample_every: 500
+        disable_sampling: false
+        width: 1024
+        height: 1024
+        prompts:
+          - "ohwx woman, close-up face portrait, young european woman, short dark wavy hair, large brown eyes, natural skin texture, neutral expression looking at camera, soft studio lighting, shallow depth of field, ultra realistic, 8k, ultra hd, highly detailed, photorealistic, masterpiece"
+          - "ohwx woman, fully nude young european woman, lying on luxurious deep red carpet, graceful relaxed pose on side, long dark wavy hair spread around her, fair skin, natural body, warm cinematic lighting from above, full body shot, ultra realistic, 8k, ultra hd, highly detailed, natural skin texture, photorealistic, masterpiece"
+          - "ohwx woman, fully nude young european woman, standing in fitting room, facing mirror, body visible in reflection, fair skin, short dark wavy hair, natural pose arms at sides, bright fitting room lighting white walls, full body front view, ultra realistic, 8k, ultra hd, highly detailed, photorealistic, masterpiece"
+          - "ohwx woman, nude young european woman, solo on dark leather sofa, intimate self-pleasure pose, legs apart, one hand between thighs, head tilted back eyes closed, parted lips, dark wavy hair, fair skin, moody warm indoor lighting, cinematic, ultra realistic, 8k, ultra hd, highly detailed, photorealistic, masterpiece"
+        neg: "deformed, ugly, bad anatomy, extra limbs, blurry, low quality, cartoon, painting, illustration"
+        seed: 42
+        walk_seed: false
+        guidance_scale: 0
+        sample_steps: 9
+meta:
+  name: "[name]"
+  version: "2.0"
